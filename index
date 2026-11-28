@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Velaware — murder mystery 2</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #09090d;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+    }
+    .window {
+      position: relative;
+      width: min(92vw, 540px);
+      aspect-ratio: 16 / 10;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #0d0d12;
+      border: 1px solid rgba(255, 70, 100, 0.25);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.75), 0 0 36px rgba(255, 45, 85, 0.16);
+    }
+    .bg-image {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    .top-gradient {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 16px 26px;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0));
+      cursor: grab;
+      user-select: none;
+    }
+    .top-gradient:active { cursor: grabbing; }
+    .dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+    }
+    .dot.red { background: #ff5f56; }
+    .dot.yellow { background: #ffbd2e; }
+    .dot.green { background: #27c93f; }
+    .titles {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+    .title {
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .subtitle {
+      color: rgba(210, 212, 224, 0.78);
+      font-size: 10px;
+      font-weight: 400;
+    }
+  </style>
+</head>
+<body>
+  <div class="window" id="win">
+    <img
+      class="bg-image"
+      src="https://raw.githubusercontent.com/tianshanglinxin-arch/Wonhee/main/IMG_3478.jpeg"
+      alt="Wonhee background"
+    />
+    <div class="top-gradient" id="header">
+      <div class="dots">
+        <button class="dot red" id="closeBtn" title="閉じる"></button>
+        <button class="dot yellow" id="minBtn" title="最小化"></button>
+        <button class="dot green" id="sizeBtn" title="サイズ切替"></button>
+      </div>
+      <div class="titles">
+        <span class="title">Velaware</span>
+        <span class="subtitle">murder mystery 2</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const win = document.getElementById("win");
+    const header = document.getElementById("header");
+    const closeBtn = document.getElementById("closeBtn");
+    const minBtn = document.getElementById("minBtn");
+    const sizeBtn = document.getElementById("sizeBtn");
+
+    let isDragging = false, offsetX = 0, offsetY = 0, minimized = false, large = false;
+
+    header.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("button")) return;
+      isDragging = true;
+      const rect = win.getBoundingClientRect();
+      win.style.position = "fixed";
+      win.style.margin = "0";
+      win.style.left = rect.left + "px";
+      win.style.top = rect.top + "px";
+      offsetX = e.clientX - rect.left;
+      offsetY = e.clientY - rect.top;
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if (!isDragging) return;
+      win.style.left = (e.clientX - offsetX) + "px";
+      win.style.top = (e.clientY - offsetY) + "px";
+    });
+
+    window.addEventListener("pointerup", () => { isDragging = false; });
+
+    closeBtn.addEventListener("click", () => { win.style.display = "none"; });
+    minBtn.addEventListener("click", () => {
+      minimized = !minimized;
+      win.style.aspectRatio = minimized ? "auto" : "16 / 10";
+      win.style.height = minimized ? "40px" : "";
+    });
+    sizeBtn.addEventListener("click", () => {
+      if (minimized) { minimized = false; win.style.height = ""; win.style.aspectRatio = "16 / 10"; }
+      large = !large;
+      win.style.width = large ? "min(95vw, 720px)" : "min(92vw, 540px)";
+    });
+  </script>
+</body>
+</html>
